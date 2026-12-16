@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HaleHound™ — Fire &amp; Brimstone Jumping Spider ASCII</title>
+<style>
+  :root {
+    --border: rgba(255, 86, 38, 0.25);
+    --ember: #ff7a22;
+    --text: #eee3e5;
+    --muted: #877177;
+    --code-bg: #0a0b10;
+    --code-line: rgba(255, 72, 34, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: #050507;
+    color: var(--text);
+    font-family: ui-monospace, "SF Mono", Menlo, Monaco, "Cascadia Mono", Consolas, monospace;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .hh-shell {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px 16px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hh-card {
+    width: 100%;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: #000000;
+    box-shadow:
+      0 0 60px rgba(255, 48, 24, 0.11),
+      0 26px 70px rgba(0, 0, 0, 0.92);
+    overflow: hidden;
+  }
+
+  .hh-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: #030305;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 12px;
+  }
+
+  .hh-top-brand {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #fff3ee;
+  }
+  .hh-top-brand span {
+    color: var(--ember);
+    text-shadow: 0 0 12px rgba(255, 92, 24, 0.72);
+  }
+
+  .hh-top-hint {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    color: rgba(255, 178, 130, 0.56);
+  }
+
+  #spiderCanvas {
+    display: block;
+    width: 100%;
+    height: 640px;
+    background: #000000;
+    cursor: crosshair;
+  }
+
+  .hh-code-panel {
+    background: var(--code-bg);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .hh-code-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    background: #0f1018;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .hh-dots-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e8dfe2;
+  }
+
+  .hh-dots { display: flex; gap: 6px; }
+  .hh-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .hh-dot.r { background: #ff453a; }
+  .hh-dot.y { background: #ff9f0a; }
+  .hh-dot.g { background: #30d158; }
+
+  .hh-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hh-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 92, 48, 0.28);
+    background: rgba(255, 62, 34, 0.06);
+    color: #f0d7d2;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .hh-btn:hover {
+    border-color: rgba(255, 145, 62, 0.8);
+    background: rgba(255, 82, 32, 0.2);
+    color: #fff;
+  }
+
+  .hh-btn.active {
+    border-color: #ff6234;
+    background: linear-gradient(135deg, rgba(255, 34, 68, 0.34), rgba(255, 118, 28, 0.24));
+    color: #fff8f0;
+    box-shadow: 0 0 12px rgba(255, 62, 34, 0.36);
+  }
+
+  .hh-running-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 14px;
+    font-size: 11px;
+    color: #7ee787;
+    background: #08090f;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .hh-running-bar .pulse-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #30d158;
+    box-shadow: 0 0 8px #30d158;
+    margin-right: 7px;
+  }
+
+  .hh-tel-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .hh-tel-inline b { color: #ff8c42; }
+  .hh-tel-inline b.hot { color: #ff4268; }
+  .hh-tel-inline b.air { color: #ffd26a; }
+
+  .hh-code-body {
+    padding: 10px 0 12px;
+    font-size: 11.5px;
+    line-height: 1.54;
+    overflow-x: auto;
+  }
+
+  .code-row { display: flex; padding: 0 14px; white-space: pre; }
+  .code-row.hl {
+    background: var(--code-line);
+    border-left: 2px solid var(--ember);
+    padding-left: 12px;
+  }
+
+  .ln {
+    width: 28px;
+    flex-shrink: 0;
+    color: #4b5066;
+    text-align: right;
+    margin-right: 14px;
+  }
+
+  .c-kw  { color: #ff7b72; }
+  .c-var { color: #e2e8f0; }
+  .c-str { color: #ffa657; }
+  .c-num { color: #79c0ff; }
+  .c-fn  { color: #d2a8ff; }
+  .c-cm  { color: #636e88; }
+
+  .hh-shell:fullscreen {
+    max-width: none;
+    padding: 0;
+    height: 100vh;
+  }
+  .hh-shell:fullscreen .hh-card {
+    border-radius: 0;
+    border: none;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .hh-shell:fullscreen #spiderCanvas { flex: 1; height: auto; }
+  .hh-shell:fullscreen .hh-code-panel { display: none; }
+
+  @media (max-width: 720px) {
+    .hh-shell { padding: 8px; }
+    #spiderCanvas { height: 500px; }
+    .hh-top-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="hh-shell" id="hhShell">
+  <div class="hh-card">
+    <div class="hh-top-bar">
+      <div class="hh-top-brand">HaleHound™ · <span>PHIDIPPUS JUMPING SPIDER ASCII</span></div>
+      <div class="hh-top-hint">MOVE CURSOR TO BE WATCHED · CLICK OR [SPACE] TO LEAP &amp; ATTACK · [F] FULLSCREEN</div>
+    </div>
+
+    <canvas id="spiderCanvas"></canvas>
+
+    <div class="hh-code-panel">
+      <div class="hh-code-header">
+        <div class="hh-dots-title">
+          <div class="hh-dots">
+            <span class="hh-dot r"></span>
+            <span class="hh-dot y"></span>
+            <span class="hh-dot g"></span>
+          </div>
+          <span>halehound_jumper.js</span>
+        </div>
+        <div class="hh-controls">
+          <button class="hh-btn active" data-mode="STALKER">STALKER</button>
+          <button class="hh-btn" data-mode="HUNTER">AUTO HUNT</button>
+          <button class="hh-btn" id="btnJump">JUMP STRIKE</button>
+          <button class="hh-btn" id="btnFullscreen">FULLSCREEN</button>
+        </div>
+      </div>
+
+      <div class="hh-running-bar">
+        <div><span class="pulse-dot"></span>running · <span id="tFps">60</span> fps</div>
+        <div class="hh-tel-inline">
+          <span>glyphs <b id="tGlyphs">0</b></span>
+          <span>alt <b class="air" id="tAlt">0px</b></span>
+          <span>bpm <b id="tBpm">96</b></span>
+          <span>state <b class="hot" id="tState">WATCHING</b></span>
+        </div>
+      </div>
+
+      <div class="hh-code-body" id="codeBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("spiderCanvas");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const shell = document.getElementById("hhShell");
+
+  const elFps    = document.getElementById("tFps");
+  const elGlyphs = document.getElementById("tGlyphs");
+  const elAlt    = document.getElementById("tAlt");
+  const elBpm    = document.getElementById("tBpm");
+  const elState  = document.getElementById("tState");
+  const codeBody = document.getElementById("codeBody");
+
+  const bloomCanvas = document.createElement("canvas");
+  const bloomCtx = bloomCanvas.getContext("2d");
+
+  let W = 1088, H = 640, DPR = 1;
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    W = Math.max(320, Math.floor(rect.width));
+    H = Math.max(320, Math.floor(rect.height));
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width  = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    bloomCanvas.width  = Math.max(120, Math.floor(W / 3));
+    bloomCanvas.height = Math.max(120, Math.floor(H / 3));
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // ======================== SOFT VOLUMETRIC MICRO-ASCII PALETTE ========================
+  // Fire & Brimstone Bold Jumping Spider (Phidippus audax):
+  // Rich volcanic dark-fuzzy chitin, fiery amber-gold hair bands, molten crimson-orange dorsal spots,
+  // glistening white-gold huge principal eyes, and electric metallic ember-emerald/gold chelicerae!
+  const STYLES = [
+    "rgba(255, 250, 232, 0.94)", // 0: crisp wet-glass eye catchlight & fang tip glint
+    "rgba(255, 206, 114, 0.72)", // 1: bright golden fuzzy leg bands & dorsal crown markings
+    "rgba(255, 138,  46, 0.58)", // 2: warm fire-orange plush fur & stout femur core
+    "rgba(232,  68,  26, 0.46)", // 3: deep fiery ember fur & setae bristles
+    "rgba(182,  26,  34, 0.36)", // 4: dark arterial crimson underfur & venom veins
+    "rgba(255,  28,  66, 0.72)", // 5: glowing scarlet-crimson dorsal spot / venom impact
+    "rgba(188,  44, 148, 0.44)", // 6: luminous magenta-violet core glow
+    "rgba( 92,  24, 118, 0.34)", // 7: deep velvet indigo-purple shadow fur
+    "rgba( 46,  14,  38, 0.30)", // 8: dark plush black-velvet interior chitin
+    "rgba(255, 188, 118, 0.34)", // 9: taut glowing safety-silk jump tether!
+    "rgba( 64, 245, 186, 0.82)"  // 10: iridescent Phidippus audax metallic emerald-teal chelicerae flash!
+  ];
+  const buckets = STYLES.map(() => []);
+
+  let rng = 1337;
+  function srand(s) { rng = (s >>> 0) || 1; }
+  function rand() {
+    rng ^= rng << 13;
+    rng ^= rng >>> 17;
+    rng ^= rng << 5;
+    return (rng >>> 0) / 4294967296;
+  }
+
+  let glyphCount = 0;
+  function clearBuckets() {
+    for (let i = 0; i < buckets.length; i++) buckets[i].length = 0;
+    glyphCount = 0;
+  }
+  function emit(x, y, ch, styleIdx) {
+    if (x < -14 || x > W + 14 || y < -14 || y > H + 14) return;
+    buckets[styleIdx].push(x, y, ch);
+    glyphCount++;
+  }
+
+  const PROJ_Z = 0.38;
+
+  // ======================== FUZZY STOUT JUMPING-SPIDER LIMB CURVE ========================
+  // Jumping spiders have THICK, MUSCULAR, BANDED, FUZZY legs (not thin wire legs!)
+  function stippleFuzzyLeg(p0, p1, p2, r0, r1, density, banded, seed) {
+    srand(seed);
+    const chord = Math.hypot(p2.x - p0.x, p2.y - p0.y) + Math.hypot(p1.x - p0.x, p1.y - p0.y) * 0.4;
+    const steps = Math.max(8, Math.floor(chord * density));
+    const G_FUR = ["·", ":", "'", ",", "`", "*"];
+
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const omt = 1 - t;
+      const x = omt * omt * p0.x + 2 * omt * t * p1.x + t * t * p2.x;
+      const y = omt * omt * p0.y + 2 * omt * t * p1.y + t * t * p2.y;
+      const z = omt * omt * p0.z + 2 * omt * t * p1.z + t * t * p2.z;
+
+      const dx = 2 * omt * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
+      const dy = 2 * omt * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
+      const dl = Math.hypot(dx, dy) || 1;
+      const nx = -dy / dl, ny = dx / dl;
+
+      // Natural muscular femur bulge + jumping spider banded fur rings!
+      const rad = r0 + (r1 - r0) * t;
+      const sx = x;
+      const sy = y - z * PROJ_Z;
+
+      // Real Phidippus legs have alternating bright amber-gold & dark velvety bands!
+      const bandPhase = Math.sin(t * Math.PI * 3.5);
+      const brightBand = banded && bandPhase > 0.25;
+
+      const samples = rad > 4.5 ? 5 : (rad > 2.5 ? 3 : 2);
+      for (let s = 0; s < samples; s++) {
+        const u = (rand() + rand() - 1.0);
+        const px = sx + nx * u * rad + (rand() - 0.5) * 1.1;
+        const py = sy + ny * u * rad + (rand() - 0.5) * 1.1;
+        const absU = Math.abs(u);
+
+        let st;
+        if (brightBand && absU < 0.65) {
+          st = absU < 0.3 ? 1 : 2;
+        } else if (absU < 0.42) {
+          st = z > 30 ? 2 : 3;
+        } else if (absU < 0.78) {
+          st = rand() < 0.5 ? 3 : 4;
+        } else {
+          st = 8; // dark fuzzy edge
+        }
+        emit(px, py, G_FUR[(i * 3 + s) % G_FUR.length], st);
+      }
+
+      // Plush fuzzy jumping-spider hairs bristling outward along both sides!
+      if (i > 2 && i < steps - 2 && i % 4 === 0) {
+        const side = (i % 8 === 0) ? 1 : -1;
+        const hairLen = rad + 2.2 + rand() * 3.0;
+        const hx = sx + nx * side * hairLen;
+        const hy = sy + ny * side * hairLen;
+        emit(hx, hy, side > 0 ? "'" : ",", brightBand ? 1 : 3);
+      }
+    }
+  }
+
+  // ======================== JUMPING SPIDER ANATOMY (PHIDIPPUS) ========================
+  // 1. Plump, fuzzy, teardrop-oval abdomen with ICONIC Bold Jumping Spider dorsal markings:
+  //    - Bright central glowing triangular/diamond flame spot
+  //    - Two smaller glowing posterior spots
+  //    - Front fiery-gold basal hair arc right behind the cephalothorax!
+  function drawJumperAbdomen(cx, cy, cz, angle, heartPulse, seed) {
+    srand(seed);
+    const cosA = Math.cos(angle), sinA = Math.sin(angle);
+    const sy = cy - cz * PROJ_Z;
+    const rx = 34; // stout, plump jumping spider abdomen (slightly shorter/rounder than widow)
+    const ry = 26;
+
+    const N = 1380;
+    for (let i = 0; i < N; i++) {
+      const a = rand() * Math.PI * 2;
+      const rr = Math.pow(rand(), 0.56);
+      const nx = Math.cos(a) * rr;
+      const ny = Math.sin(a) * rr;
+
+      // Tapering neatly toward rear spinnerets (-nx), fuller toward front (+nx)
+      const taper = 1.0 + 0.14 * nx - 0.18 * Math.max(0, -nx);
+      const lx = nx * rx;
+      const ly = ny * ry * taper;
+      const nz = Math.sqrt(Math.max(0, 1.0 - rr * rr));
+
+      const wx = cx + lx * cosA - ly * sinA;
+      const wy = sy + lx * sinA + ly * cosA - nz * 8.0;
+
+      // Iconic Phidippus audax (Bold Jumping Spider) markings!
+      // a) Basal luminous golden-orange crescent band along the front edge (+nx)
+      const inBasalArc = nx > 0.48 && nx < 0.86 && Math.abs(ny) < 0.72 && rr > 0.56;
+      // b) Bold central glowing crimson-gold triangle/diamond spot
+      const inCenterSpot = nx > -0.14 && nx < 0.34 && Math.abs(ny) < (0.34 - (nx + 0.14) * 0.52);
+      // c) Twin glowing posterior oval spots behind the central diamond
+      const inRearSpot = Math.hypot((nx + 0.42) * 1.4, (Math.abs(ny) - 0.24) * 1.8) < 0.22;
+      // d) Soft fuzzy rim hairs
+      const isFuzzyRim = rr > 0.84;
+
+      if (inCenterSpot) {
+        const hot = heartPulse > 0.65 && rand() < 0.35;
+        emit(wx, wy, hot ? "*" : (rand() < 0.5 ? "+" : ":"), hot ? 0 : (rand() < 0.65 ? 5 : 1));
+      } else if (inRearSpot) {
+        emit(wx, wy, rand() < 0.5 ? ":" : "·", rand() < 0.5 ? 1 : 5);
+      } else if (inBasalArc) {
+        emit(wx, wy, rand() < 0.5 ? "·" : "'", rand() < 0.55 ? 1 : 2);
+      } else if (isFuzzyRim) {
+        // Fluffy feathery jumping spider edge bristles!
+        const flare = 1.0 + rand() * 0.14;
+        const fx = cx + lx * flare * cosA - ly * flare * sinA;
+        const fy = sy + lx * flare * sinA + ly * flare * cosA - nz * 6.0;
+        if (rand() < 0.82) emit(fx, fy, rand() < 0.5 ? "'" : ".", rand() < 0.45 ? 2 : 3);
+      } else {
+        // Dark plush velvet-crimson/violet fur interior so the dorsal markings POP!
+        const st = rand() < 0.42 ? 8 : (rand() < 0.72 ? 7 : (rand() < 0.88 ? 4 : 6));
+        emit(wx, wy, rand() < 0.65 ? "·" : ".", st);
+      }
+    }
+  }
+
+  // 2. ICONIC BOXY WIDE JUMPING SPIDER CEPHALOTHORAX (PROSOMA) + HUGE EXPRESSIVE EYES + IRIDESCENT CHELICERAE!
+  function drawJumperHead(cx, cy, cz, angle, headTilt, lunging, biting, seed) {
+    srand(seed);
+    const totalA = angle + headTilt;
+    const cosA = Math.cos(totalA), sinA = Math.sin(totalA);
+    const sy = cy - cz * PROJ_Z;
+
+    // Jumping spiders have a BIG, wide, boxy-square prosoma (almost as wide as the abdomen!)
+    const rx = 25;
+    const ry = 22;
+
+    const N = 760;
+    for (let i = 0; i < N; i++) {
+      // Superellipse (squircle!) so the forehead is authentically WIDE & BOXY like a real jumping spider!
+      const u = (rand() * 2 - 1);
+      const v = (rand() * 2 - 1);
+      // Squircle norm: |u|^3 + |v|^3 <= 1
+      const sq = Math.pow(Math.abs(u), 2.8) + Math.pow(Math.abs(v), 2.8);
+      if (sq > 1.0) continue;
+
+      const rr = Math.pow(sq, 1 / 2.8);
+      const nz = Math.sqrt(Math.max(0, 1.0 - rr * rr));
+      const lx = u * rx;
+      const ly = v * ry * (1.0 + 0.08 * Math.max(0, u)); // slightly wider across the boxy eye-face!
+
+      const wx = cx + lx * cosA - ly * sinA;
+      const wy = sy + lx * sinA + ly * cosA - nz * 9.5;
+
+      // Iconic bright fiery-gold brow fringe right above the huge eyes!
+      const isBrowFringe = u > 0.66 && Math.abs(v) < 0.85;
+      const isCrownRim = rr > 0.80;
+
+      if (isBrowFringe) {
+        emit(wx, wy, rand() < 0.5 ? "'" : ":", rand() < 0.55 ? 1 : 2);
+      } else if (isCrownRim) {
+        const fl = 1.0 + rand() * 0.11;
+        const fx = cx + lx * fl * cosA - ly * fl * sinA;
+        const fy = sy + lx * fl * sinA + ly * fl * cosA - nz * 7.5;
+        emit(fx, fy, rand() < 0.5 ? "'" : "·", rand() < 0.5 ? 2 : 3);
+      } else {
+        const st = rand() < 0.45 ? 8 : (rand() < 0.78 ? 4 : 3);
+        emit(wx, wy, ".", st);
+      }
+    }
+
+    // --- IRIDESCENT PHIDIPPUS CHELICERAE (Metallic emerald-teal / blazing crimson on attack!) ---
+    for (const side of [-1, 1]) {
+      const flare = lunging ? 0.34 : (biting ? 0.10 : 0.14);
+      const bx = cx + 22 * cosA - (side * 6.5) * sinA;
+      const by = sy + 22 * sinA + (side * 6.5) * cosA - 4.0;
+      const tipX = bx + Math.cos(totalA + side * flare) * (lunging ? 12 : 8.5);
+      const tipY = by + Math.sin(totalA + side * flare) * (lunging ? 12 : 8.5);
+
+      for (let k = 0; k < 22; k++) {
+        const t = rand();
+        const px = bx + (tipX - bx) * t + (rand() - 0.5) * 3.8;
+        const py = by + (tipY - by) * t + (rand() - 0.5) * 3.8;
+        // Electric emerald-teal metallic sheen normally, shifting to blazing scarlet-white during attack!
+        const st = lunging || biting ? (rand() < 0.5 ? 5 : 0) : (rand() < 0.72 ? 10 : 0);
+        emit(px, py, k % 3 === 0 ? "*" : ":", st);
+      }
+      if (lunging || biting) {
+        // Curved needle venom fangs snapping out from beneath the chelicerae!
+        const fangX = tipX + Math.cos(totalA - side * 0.2) * 8;
+        const fangY = tipY + Math.sin(totalA - side * 0.2) * 8;
+        emit(fangX, fangY, "*", 0);
+        emit((tipX + fangX) * 0.5, (tipY + fangY) * 0.5, "+", 5);
+      }
+    }
+
+    // --- THE SIGNATURE JUMPING SPIDER EYES (2 HUGE FORWARD AME ORBS + 2 MEDIUM ALE + 4 REAR EYES!) ---
+    // Render real multi-glyph round glossy eyes with crisp white pinpoint specular catchlights!
+    const eyeList = [
+      { lx: 22.5, ly: -5.4, rad: 4.8, main: true },  // HUGE Right-front AME
+      { lx: 22.5, ly:  5.4, rad: 4.8, main: true },  // HUGE Left-front AME
+      { lx: 19.5, ly: -12.6, rad: 2.8, main: false }, // Medium front-lateral ALE
+      { lx: 19.5, ly:  12.6, rad: 2.8, main: false }, // Medium front-lateral ALE
+      { lx:  9.0, ly: -15.5, rad: 1.7, main: false }, // Tiny dorsal PME
+      { lx:  9.0, ly:  15.5, rad: 1.7, main: false }, // Tiny dorsal PME
+      { lx:  1.0, ly: -14.8, rad: 2.2, main: false }, // Rear-lateral PLE
+      { lx:  1.0, ly:  14.8, rad: 2.2, main: false }  // Rear-lateral PLE
+    ];
+
+    for (const eo of eyeList) {
+      const ex = cx + eo.lx * cosA - eo.ly * sinA;
+      const ey = sy + eo.lx * sinA + eo.ly * cosA - (eo.main ? 7.5 : 8.5);
+
+      // Ring of gleaming rim + deep glossy dark lens + blazing specular catchlight!
+      const nRim = eo.main ? 24 : 12;
+      for (let k = 0; k < nRim; k++) {
+        const a = (k / nRim) * Math.PI * 2;
+        const rx_ = ex + Math.cos(a) * eo.rad;
+        const ry_ = ey + Math.sin(a) * eo.rad;
+        emit(rx_, ry_, eo.main ? "·" : ".", lunging ? 5 : (eo.main ? 1 : 2));
+      }
+      // Glossy inner crimson-black eye orb
+      const nFill = eo.main ? 14 : 4;
+      for (let k = 0; k < nFill; k++) {
+        const a = rand() * Math.PI * 2;
+        const d = Math.sqrt(rand()) * (eo.rad * 0.72);
+        emit(ex + Math.cos(a) * d, ey + Math.sin(a) * d, ".", lunging ? 5 : 8);
+      }
+      // Crisp bright white-gold specular catchlight (makes the jumping spider eyes look ALIVE!)
+      emit(ex - eo.rad * 0.34, ey - eo.rad * 0.36, eo.main ? "*" : "·", 0);
+      if (eo.main) {
+        emit(ex + eo.rad * 0.25, ey + eo.rad * 0.25, ".", 1);
+      }
+    }
+
+    // --- FLUFFY EXPRESSIVE WAVING PEDIPALPS (Jumping spiders constantly wave their fuzzy palps!) ---
+    for (const side of [-1, 1]) {
+      const wave = Math.sin(simTime * (lunging ? 18 : 6.2) + side * 1.3) * (lunging ? 0.35 : 0.24);
+      const liftP = Math.max(0, Math.sin(simTime * 5.0 + side * 1.7)) * 9;
+      const p0 = { x: cx + 18 * cosA - (side * 12) * sinA, y: cy + 18 * sinA + (side * 12) * cosA, z: cz + 6 };
+      const a1 = totalA + side * (0.58 + (lunging ? 0.35 : 0)) + wave;
+      const p1 = { x: p0.x + Math.cos(a1) * 16, y: p0.y + Math.sin(a1) * 16, z: cz + 14 + liftP };
+      const a2 = totalA + side * (0.14 + (lunging ? 0.25 : 0)) + wave * 0.7;
+      const p2 = { x: p0.x + Math.cos(a2) * 26, y: p0.y + Math.sin(a2) * 26, z: cz + 6 + liftP * 0.7 };
+      stippleFuzzyLeg(p0, p1, p2, 3.8, 2.6, 1.35, true, 9200 + (side + 2) * 199);
+    }
+  }
+
+  // ======================== STOUT MUSCULAR JUMPING SPIDER LEG SOLVER ========================
+  // Jumping spiders have MUCH stockier, muscular legs held closer & tighter to the body:
+  //   Pair I (front): THICK, POWERFUL, LONG raptorial grappling arms held forward-curved!
+  //   Pair II & III: stout compact walking legs
+  //   Pair IV (rear): strong spring-loaded jumping legs!
+  const LEG_CFG = [
+    // Left (-1)
+    { side: -1, pair: 0, mx:  16, my: -14, restA: -0.42, restR: 112, L1: 58, L2: 68, r0: 6.2, r1: 1.6, grp: 0 },
+    { side: -1, pair: 1, mx:   6, my: -17, restA: -1.12, restR:  92, L1: 48, L2: 56, r0: 4.8, r1: 1.3, grp: 1 },
+    { side: -1, pair: 2, mx:  -5, my: -17, restA: -1.86, restR:  86, L1: 45, L2: 52, r0: 4.5, r1: 1.2, grp: 0 },
+    { side: -1, pair: 3, mx: -14, my: -13, restA: -2.52, restR: 108, L1: 56, L2: 66, r0: 5.4, r1: 1.4, grp: 1 },
+    // Right (+1)
+    { side:  1, pair: 0, mx:  16, my:  14, restA:  0.42, restR: 112, L1: 58, L2: 68, r0: 6.2, r1: 1.6, grp: 1 },
+    { side:  1, pair: 1, mx:   6, my:  17, restA:  1.12, restR:  92, L1: 48, L2: 56, r0: 4.8, r1: 1.3, grp: 0 },
+    { side:  1, pair: 2, mx:  -5, my:  17, restA:  1.86, restR:  86, L1: 45, L2: 52, r0: 4.5, r1: 1.2, grp: 1 },
+    { side:  1, pair: 3, mx: -14, my:  13, restA:  2.52, restR: 108, L1: 56, L2: 66, r0: 5.4, r1: 1.4, grp: 0 }
+  ];
+
+  function computeJumperLeg(mx, my, mz, fx, fy, fz, L1, L2, side, pairIdx, lift, crouched) {
+    const maxR = (L1 + L2) * 0.94;
+    const minR = (L1 + L2) * 0.44;
+    let dx = fx - mx, dy = fy - my;
+    let d = Math.hypot(dx, dy) || 1;
+    if (d > maxR) {
+      fx = mx + (dx / d) * maxR; fy = my + (dy / d) * maxR;
+      dx = fx - mx; dy = fy - my; d = maxR;
+    } else if (d < minR) {
+      fx = mx + (dx / d) * minR; fy = my + (dy / d) * minR;
+      dx = fx - mx; dy = fy - my; d = minR;
+    }
+
+    const footAng = Math.atan2(dy, dx);
+    const isFront = pairIdx < 2;
+    const lateralSign = side * (isFront ? 1 : -1);
+    const cosA = Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)));
+    const downBoost = Math.sin(footAng) > 0 ? 0.72 : 0.48;
+    const kneeA = footAng + Math.acos(cosA) * downBoost * lateralSign;
+
+    const kx = mx + Math.cos(kneeA) * L1;
+    const ky = my + Math.sin(kneeA) * L1;
+    // Jumping spiders arch their stout knees tightly ABOVE their flat-topped back when crouching to leap!
+    const kz = mz + (crouched ? 38 : 26) + lift * 22;
+
+    const femCtrl = { x: (mx + kx) * 0.5, y: (my + ky) * 0.5, z: (mz + kz) * 0.5 + 7 };
+    const tibCtrl = { x: kx * 0.56 + fx * 0.44, y: ky * 0.56 + fy * 0.44, z: kz * 0.72 + fz * 0.28 + 5 };
+
+    return {
+      coxa: { x: mx, y: my, z: mz },
+      femCtrl,
+      knee: { x: kx, y: ky, z: kz },
+      tibCtrl,
+      foot: { x: fx, y: fy, z: fz }
+    };
+  }
+
+  // ======================== JUMPING SPIDER STATE MACHINE ========================
+  // Authentic Salticidae (Jumping Spider) physics:
+  //   IDLE/STALK -> snap-turn -> short quick skitter bursts -> curious head-tilt!
+  //   ATTACK: CROUCH (plants silk safety tether + wiggles) -> LEAP (true 3D ballistic parabola!)
+  //           -> BITE (slam landing + triple fang maul + crimson venom veins) -> RECOIL!
+  let mode = "STALKER"; // STALKER | HUNTER
+  let simTime = 0;
+  let fpsSmooth = 60;
+  const mouse = { x: W * 0.5, y: H * 0.5, active: false, lastMove: 0 };
+
+  const sp = {
+    x: W * 0.48, y: H * 0.54,
+    vx: 0, vy: 0,
+    angle: -0.35,
+    abdAngle: -0.35,
+    headTilt: 0,
+    tx: W * 0.65, ty: H * 0.44,
+    phase: "IDLE", // IDLE | CROUCH | LEAP | BITE | RECOIL
+    phaseT: 0,
+    // Ballistic jump trajectory parameters
+    jumpStartX: 0, jumpStartY: 0,
+    jumpEndX: 0, jumpEndY: 0,
+    jumpDur: 0.36,
+    altZ: 0,          // real airborne altitude in pixels (peaks ~135px mid-leap!)
+    tetherX: null,    // silk anchor planted right before takeoff!
+    tetherY: null,
+    tetherFade: 0,
+    zoomScale: 1.0,
+    shake: 0,
+    flashAlpha: 0,
+    vignette: 0,
+    biteCount: 0,
+    skitterTimer: 0,
+    pauseTimer: 0.4,
+    bpm: 96,
+    bodyZ: 14,
+    legs: []
+  };
+
+  const venomSparks = [];
+  const biteScars = [];
+  const ripples = [];
+  const ghosts = [];
+  const embers = [];
+
+  function initEmbers() {
+    embers.length = 0;
+    for (let i = 0; i < 36; i++) {
+      embers.push({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: -8 + Math.random() * 16, vy: -(10 + Math.random() * 24),
+        ph: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function initSpider() {
+    sp.x = W * 0.46;
+    sp.y = H * 0.54;
+    sp.angle = -0.35;
+    sp.abdAngle = -0.35;
+    sp.legs = LEG_CFG.map(c => ({
+      ...c,
+      fx: sp.x + Math.cos(c.restA + sp.angle) * c.restR,
+      fy: sp.y + Math.sin(c.restA + sp.angle) * c.restR,
+      sx: 0, sy: 0, gx: 0, gy: 0,
+      stepping: false, st: 1, lift: 0
+    }));
+  }
+
+  function spawnVenomBurst(x, y, count = 50, speed = 270) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = speed * (0.25 + Math.random() * 0.95);
+      venomSparks.push({
+        x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+        life: 0.45 + Math.random() * 0.75, maxLife: 1.2,
+        drip: Math.random() < 0.35,
+        ch: Math.random() < 0.35 ? "*" : (Math.random() < 0.65 ? "+" : "·"),
+        style: Math.random() < 0.65 ? 5 : (Math.random() < 0.85 ? 0 : 1)
+      });
+    }
+  }
+
+  function spawnBiteScar(x, y) {
+    const veins = [];
+    const nV = 12 + Math.floor(Math.random() * 4);
+    for (let i = 0; i < nV; i++) {
+      const a = (i / nV) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+      veins.push({
+        a, len: 36 + Math.random() * 72,
+        bend: (Math.random() - 0.5) * 0.8,
+        forkAt: 0.45 + Math.random() * 0.35,
+        forkDir: (Math.random() < 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.45)
+      });
+    }
+    biteScars.push({ x, y, life: 5.2, maxLife: 5.2, grow: 0, veins });
+    if (biteScars.length > 5) biteScars.shift();
+  }
+
+  function triggerJumpStrike(px, py) {
+    const sx = Math.max(125, Math.min(W - 125, px));
+    const sy = Math.max(125, Math.min(H - 125, py));
+    sp.phase = "CROUCH";
+    sp.phaseT = 0;
+    sp.jumpEndX = sx;
+    sp.jumpEndY = sy;
+    sp.biteCount = 0;
+    // Plant glowing silk safety tether at launch point just like a real jumping spider!
+    sp.tetherX = sp.x - Math.cos(sp.abdAngle) * 44;
+    sp.tetherY = sp.y - Math.sin(sp.abdAngle) * 44;
+    sp.tetherFade = 1.0;
+    ripples.push({ x: sx, y: sy, r: 28, maxR: 54, a: 0.9, inward: true });
+  }
+
+  function updatePointer(cx, cy) {
+    const rect = canvas.getBoundingClientRect();
+    const rx = cx - rect.left, ry = cy - rect.top;
+    if (rx >= 0 && rx <= W && ry >= 0 && ry <= H) {
+      mouse.x = rx; mouse.y = ry;
+      mouse.active = true;
+      mouse.lastMove = performance.now();
+    }
+  }
+
+  window.addEventListener("mousemove", e => updatePointer(e.clientX, e.clientY), { passive: true });
+  canvas.addEventListener("mousedown", e => { updatePointer(e.clientX, e.clientY); triggerJumpStrike(mouse.x, mouse.y); });
+  canvas.addEventListener("touchstart", e => {
+    if (e.touches[0]) { updatePointer(e.touches[0].clientX, e.touches[0].clientY); triggerJumpStrike(mouse.x, mouse.y); }
+  }, { passive: true });
+  canvas.addEventListener("touchmove", e => {
+    if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  const modeBtns = Array.from(document.querySelectorAll(".hh-btn[data-mode]"));
+  function setMode(m) {
+    mode = m;
+    modeBtns.forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  }
+  modeBtns.forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+  document.getElementById("btnJump").addEventListener("click", () => {
+    const a = sp.angle + (Math.random() - 0.5) * 1.4;
+    const tx = Math.max(150, Math.min(W - 150, sp.x + Math.cos(a) * 280));
+    const ty = Math.max(140, Math.min(H - 140, sp.y + Math.sin(a) * 210));
+    triggerJumpStrike(tx, ty);
+  });
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) shell.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  }
+  document.getElementById("btnFullscreen").addEventListener("click", toggleFullscreen);
+
+  window.addEventListener("keydown", e => {
+    const k = e.key.toLowerCase();
+    if (k === "f") toggleFullscreen();
+    else if (k === "1") setMode("STALKER");
+    else if (k === "2") setMode("HUNTER");
+    else if (k === " " || k === "j") {
+      e.preventDefault();
+      const tx = mouse.active ? mouse.x : (W * 0.5 + (Math.random() - 0.5) * 320);
+      const ty = mouse.active ? mouse.y : (H * 0.5 + (Math.random() - 0.5) * 220);
+      triggerJumpStrike(tx, ty);
+    }
+  });
+
+  window.__HH_JUMPER__ = { setMode, triggerJumpStrike };
+
+  // ======================== JUMPING SPIDER PHYSICS & BALLISTIC LEAP ========================
+  function updateJumper(dt, now) {
+    if (sp.shake > 0) sp.shake = Math.max(0, sp.shake - dt * 24);
+    if (sp.flashAlpha > 0) sp.flashAlpha = Math.max(0, sp.flashAlpha - dt * 2.8);
+    if (sp.phase === "IDLE" && sp.tetherFade > 0) sp.tetherFade = Math.max(0, sp.tetherFade - dt * 0.45);
+
+    const attacking = sp.phase !== "IDLE";
+    if (attacking) sp.phaseT += dt;
+
+    let targetAngle = sp.angle;
+    let bodyZTarget = 14 + Math.sin(simTime * 3.0) * 1.4;
+    let zoomTarget = 1.0;
+    let vigTarget = 0.0;
+    let tiltTarget = 0;
+
+    if (sp.phase === "CROUCH") {
+      // PHASE 1: Drop body low, tuck jumping legs, lock giant eyes on target, wiggle abdomen!
+      const dx = sp.jumpEndX - sp.x, dy = sp.jumpEndY - sp.y;
+      targetAngle = Math.atan2(dy, dx);
+      sp.vx *= Math.pow(0.01, dt);
+      sp.vy *= Math.pow(0.01, dt);
+      bodyZTarget = 6; // hunkered down tight to launch!
+      zoomTarget = 1.06;
+      vigTarget = 0.48;
+      // Subtle predator aim-wiggle before jumping!
+      tiltTarget = Math.sin(sp.phaseT * 38) * 0.14;
+      sp.bpm = 196;
+
+      if (sp.phaseT >= 0.30) {
+        sp.phase = "LEAP";
+        sp.phaseT = 0;
+        sp.jumpStartX = sp.x;
+        sp.jumpStartY = sp.y;
+        const jumpDist = Math.hypot(sp.jumpEndX - sp.x, sp.jumpEndY - sp.y);
+        sp.jumpDur = Math.max(0.24, Math.min(0.42, jumpDist / 780));
+        // Launch puff at takeoff spot
+        ripples.push({ x: sp.x, y: sp.y, r: 6, maxR: 80, a: 0.75, inward: false });
+      }
+    } else if (sp.phase === "LEAP") {
+      // PHASE 2: TRUE 3D BALLISTIC PARABOLIC LEAP! (Soars up to 135px altitude & 1.55x zoom toward camera!)
+      const u = Math.min(1.0, sp.phaseT / sp.jumpDur);
+      // Slight ease-out horizontal travel so impact feels punchy
+      const easeU = 1 - Math.pow(1 - u, 1.4);
+      sp.x = sp.jumpStartX + (sp.jumpEndX - sp.jumpStartX) * easeU;
+      sp.y = sp.jumpStartY + (sp.jumpEndY - sp.jumpStartY) * easeU;
+      targetAngle = Math.atan2(sp.jumpEndY - sp.jumpStartY, sp.jumpEndX - sp.jumpStartX);
+
+      // Parabolic jump arc: 4 * u * (1 - u) peaks at 1.0 at mid-flight!
+      const arc = 4 * u * (1 - u);
+      sp.altZ = arc * 135;
+      bodyZTarget = 14 + sp.altZ;
+      zoomTarget = 1.0 + arc * 0.56; // rockets 1.56x right up toward the viewer's face mid-leap!!
+      vigTarget = 0.55 + arc * 0.35;
+      sp.bpm = 236;
+
+      // Trailing fiery airborne motion ghosts!
+      ghosts.push({
+        x: sp.x, y: sp.y, z: sp.altZ, angle: sp.angle, abdAngle: sp.abdAngle,
+        life: 0.22, maxLife: 0.22
+      });
+      if (ghosts.length > 9) ghosts.shift();
+
+      if (u >= 1.0) {
+        // SLAM LANDING + FANG IMPACT!
+        sp.altZ = 0;
+        sp.phase = "BITE";
+        sp.phaseT = 0;
+        sp.biteCount = 1;
+        sp.shake = 17.0;
+        sp.flashAlpha = 0.55;
+        const fangX = sp.x + Math.cos(sp.angle) * 28;
+        const fangY = sp.y + Math.sin(sp.angle) * 28;
+        ripples.push({ x: fangX, y: fangY, r: 10, maxR: 280, a: 1.0, inward: false });
+        spawnVenomBurst(fangX, fangY, 58, 300);
+        spawnBiteScar(fangX, fangY);
+      }
+    } else if (sp.phase === "BITE") {
+      // PHASE 3: Savage triple-fang maul pinned down over prey!
+      sp.altZ = 0;
+      sp.vx *= Math.pow(0.02, dt);
+      sp.vy *= Math.pow(0.02, dt);
+      bodyZTarget = 9;
+      zoomTarget = 1.32;
+      vigTarget = 0.88;
+      sp.bpm = 250;
+
+      if (sp.biteCount === 1 && sp.phaseT >= 0.20) {
+        sp.biteCount = 2;
+        sp.shake = 14.0;
+        sp.flashAlpha = 0.36;
+        const fx = sp.x + Math.cos(sp.angle) * 28, fy = sp.y + Math.sin(sp.angle) * 28;
+        ripples.push({ x: fx, y: fy, r: 8, maxR: 210, a: 0.95, inward: false });
+        spawnVenomBurst(fx, fy, 36, 220);
+      } else if (sp.biteCount === 2 && sp.phaseT >= 0.41) {
+        sp.biteCount = 3;
+        sp.shake = 11.0;
+        sp.flashAlpha = 0.28;
+        const fx = sp.x + Math.cos(sp.angle) * 28, fy = sp.y + Math.sin(sp.angle) * 28;
+        spawnVenomBurst(fx, fy, 28, 180);
+      }
+      if (sp.phaseT >= 0.72) {
+        sp.phase = "RECOIL";
+        sp.phaseT = 0;
+      }
+    } else if (sp.phase === "RECOIL") {
+      // PHASE 4: Quick crisp hop-back into alert curious stare!
+      const u = Math.min(1, sp.phaseT / 0.34);
+      sp.altZ = Math.sin(u * Math.PI) * 28;
+      sp.x = Math.max(110, Math.min(W - 110, sp.x - Math.cos(sp.angle) * 145 * (1 - u) * dt));
+      sp.y = Math.max(110, Math.min(H - 110, sp.y - Math.sin(sp.angle) * 145 * (1 - u) * dt));
+      bodyZTarget = 16 + sp.altZ;
+      zoomTarget = 1.0;
+      vigTarget = 0.18;
+      sp.bpm = 162;
+      if (sp.phaseT >= 0.34) {
+        sp.altZ = 0;
+        sp.phase = "IDLE";
+        sp.phaseT = 0;
+        sp.pauseTimer = 0.55;
+      }
+    } else {
+      // NORMAL JUMPING SPIDER BEHAVIOR: Crisp snap-turn -> curious head-tilt -> short fast skitter bursts!
+      sp.altZ = 0;
+      if (mode === "STALKER" && mouse.active && (now - mouse.lastMove) < 6000) {
+        sp.tx = mouse.x;
+        sp.ty = mouse.y;
+      } else if (sp.pauseTimer <= 0 && sp.skitterTimer <= 0) {
+        // In AUTO HUNT mode: occasionally launch an unprovoked ballistic jump across the canvas!
+        if (mode === "HUNTER" && Math.random() < 0.32) {
+          const jx = 170 + Math.random() * Math.max(100, W - 340);
+          const jy = 150 + Math.random() * Math.max(100, H - 300);
+          triggerJumpStrike(jx, jy);
+        } else {
+          sp.tx = 160 + Math.random() * Math.max(120, W - 320);
+          sp.ty = 140 + Math.random() * Math.max(120, H - 280);
+          sp.skitterTimer = 0.45 + Math.random() * 0.55;
+        }
+      }
+
+      const dx = sp.tx - sp.x, dy = sp.ty - sp.y;
+      const dist = Math.hypot(dx, dy);
+      targetAngle = Math.atan2(dy, dx);
+      sp.bpm = Math.round(90 + Math.max(0, 1 - dist / 420) * 70);
+      vigTarget = dist < 170 ? (1 - dist / 170) * 0.24 : 0.0;
+
+      // Iconic jumping spider quick-burst skitter then abrupt freeze & curious head-tilt!
+      if (sp.pauseTimer > 0) {
+        sp.pauseTimer -= dt;
+        sp.vx *= Math.pow(0.005, dt);
+        sp.vy *= Math.pow(0.005, dt);
+        // Curious little jumping-spider head tilt while staring at your cursor!
+        tiltTarget = Math.sin(simTime * 2.2) * 0.16;
+      } else if (dist > 65) {
+        if (sp.skitterTimer <= 0) sp.skitterTimer = 0.35 + Math.random() * 0.4;
+        sp.skitterTimer -= dt;
+        const spd = Math.min(185, Math.max(72, dist * 1.1));
+        sp.vx += (Math.cos(sp.angle) * spd - sp.vx) * Math.min(1, dt * 12);
+        sp.vy += (Math.sin(sp.angle) * spd - sp.vy) * Math.min(1, dt * 12);
+        if (sp.skitterTimer <= 0) {
+          sp.pauseTimer = 0.35 + Math.random() * 0.65; // abrupt real jumping spider freeze!
+        }
+      } else {
+        sp.vx *= Math.pow(0.005, dt);
+        sp.vy *= Math.pow(0.005, dt);
+        tiltTarget = Math.sin(simTime * 2.6) * 0.18;
+      }
+
+      sp.x = Math.max(110, Math.min(W - 110, sp.x + sp.vx * dt));
+      sp.y = Math.max(110, Math.min(H - 110, sp.y + sp.vy * dt));
+    }
+
+    // Jumping spiders SNAP-TURN rapidly toward targets with lightning precision!
+    let da = targetAngle - sp.angle;
+    while (da > Math.PI) da -= Math.PI * 2;
+    while (da < -Math.PI) da += Math.PI * 2;
+    sp.angle += da * Math.min(1, dt * (attacking ? 22 : 11));
+
+    let ad = sp.angle - sp.abdAngle;
+    while (ad > Math.PI) ad -= Math.PI * 2;
+    while (ad < -Math.PI) ad += Math.PI * 2;
+    sp.abdAngle += ad * Math.min(1, dt * 7.5);
+
+    sp.headTilt += (tiltTarget - sp.headTilt) * Math.min(1, dt * 10);
+    sp.bodyZ += (bodyZTarget - sp.bodyZ) * Math.min(1, dt * 14);
+    sp.zoomScale += (zoomTarget - sp.zoomScale) * Math.min(1, dt * (sp.phase === "LEAP" ? 18 : 8));
+    sp.vignette += (vigTarget - sp.vignette) * Math.min(1, dt * 8);
+
+    // ======================== LEG KINEMATICS (GROUND GAIT + AIRBORNE JUMP POSE!) ========================
+    const grpStepping = [0, 0];
+    for (const l of sp.legs) if (l.stepping) grpStepping[l.grp]++;
+
+    for (let i = 0; i < sp.legs.length; i++) {
+      const l = sp.legs[i];
+
+      if (sp.phase === "LEAP") {
+        // MID-AIR BALLISTIC POSE: All 8 muscular legs cleanly separated in high-speed slow-mo flight!
+        // Front raptorial arms outstretched forward to grab prey; mid pairs swept cleanly wide; rear jump legs trailing back!
+        const airOff = l.pair === 0 ? 0.34 : (l.pair === 1 ? 0.94 : (l.pair === 2 ? 2.12 : 2.66));
+        const airA = sp.angle + l.side * airOff;
+        const airR = l.pair === 0 ? 118 : (l.pair === 3 ? 116 : 96);
+        l.fx = sp.x + Math.cos(airA) * airR;
+        l.fy = sp.y + Math.sin(airA) * airR;
+        l.lift = 0.65;
+        l.stepping = false;
+        continue;
+      }
+
+      if (sp.phase === "CROUCH") {
+        // COIL CROUCH: Tuck legs tightly in close, Pair I slightly raised ready to strike!
+        const cR = l.restR * (l.pair === 3 ? 0.72 : 0.80);
+        const tx = sp.x + Math.cos(sp.angle + l.restA) * cR;
+        const ty = sp.y + Math.sin(sp.angle + l.restA) * cR;
+        l.fx += (tx - l.fx) * Math.min(1, dt * 18);
+        l.fy += (ty - l.fy) * Math.min(1, dt * 18);
+        l.lift = l.pair === 0 ? 0.55 : 0;
+        l.stepping = false;
+        continue;
+      }
+
+      if (sp.phase === "BITE" && l.pair <= 1) {
+        // GRAPPLE: Wrap thick muscular Pair I & II arms tightly around prey!
+        const clench = Math.sin(sp.phaseT * 28) * 6;
+        const wrapA = sp.angle + l.side * (l.pair === 0 ? 0.22 : 0.62);
+        const wrapR = (l.pair === 0 ? 74 : 84) + clench;
+        l.fx += (sp.x + Math.cos(wrapA) * wrapR - l.fx) * Math.min(1, dt * 22);
+        l.fy += (sp.y + Math.sin(wrapA) * wrapR - l.fy) * Math.min(1, dt * 22);
+        l.lift = 0;
+        l.stepping = false;
+        continue;
+      }
+
+      const ix = sp.x + Math.cos(sp.angle + l.restA) * l.restR + sp.vx * 0.16;
+      const iy = sp.y + Math.sin(sp.angle + l.restA) * l.restR + sp.vy * 0.16;
+
+      if (l.stepping) {
+        l.st = Math.min(1, l.st + dt * 11.5);
+        const e = l.st < 0.5 ? 2 * l.st * l.st : 1 - Math.pow(-2 * l.st + 2, 2) / 2;
+        l.fx = l.sx + (l.gx - l.sx) * e;
+        l.fy = l.sy + (l.gy - l.sy) * e;
+        l.lift = Math.sin(l.st * Math.PI);
+        if (l.st >= 1) { l.stepping = false; l.lift = 0; }
+      } else {
+        if (l.lift > 0) l.lift = Math.max(0, l.lift - dt * 10);
+        const err = Math.hypot(l.fx - ix, l.fy - iy);
+        if ((err > 28 && grpStepping[1 - l.grp] === 0 && grpStepping[l.grp] < 3) || err > 46) {
+          l.stepping = true; l.st = 0;
+          l.sx = l.fx; l.sy = l.fy;
+          l.gx = ix; l.gy = iy;
+          grpStepping[l.grp]++;
+        }
+      }
+    }
+  }
+
+  // ======================== RENDER FRAME ========================
+  function drawFrame(dt) {
+    clearBuckets();
+
+    const attacking = sp.phase === "CROUCH" || sp.phase === "LEAP" || sp.phase === "BITE";
+    const biting = sp.phase === "BITE";
+    const airborne = sp.altZ > 4;
+
+    // 1. Subtle drifting ambient embers
+    for (const e of embers) {
+      e.ph += dt * 3.0;
+      e.x += (e.vx + Math.sin(e.ph) * 10) * dt;
+      e.y += e.vy * dt;
+      if (e.y < -6) { e.y = H + 4; e.x = Math.random() * W; }
+      if (e.x < 0) e.x = W; if (e.x > W) e.x = 0;
+      emit(e.x, e.y, ".", Math.sin(e.ph) > 0.4 ? 3 : 4);
+    }
+
+    // 2. Taut glowing safety-silk jump tether (anchored at takeoff point -> spider's spinnerets mid-air!)
+    if (sp.tetherX !== null && sp.tetherFade > 0.02) {
+      const spinX = sp.x - Math.cos(sp.abdAngle) * 44;
+      const spinY = sp.y - Math.sin(sp.abdAngle) * 44 - sp.altZ * PROJ_Z;
+      const dist = Math.hypot(spinX - sp.tetherX, spinY - sp.tetherY);
+      const steps = Math.max(6, Math.floor(dist / 6));
+      emit(sp.tetherX, sp.tetherY, "+", 1);
+      for (let s = 1; s < steps; s++) {
+        const t = s / steps;
+        emit(sp.tetherX + (spinX - sp.tetherX) * t, sp.tetherY + (spinY - sp.tetherY) * t, s % 3 === 0 ? "·" : ".", 9);
+      }
+    }
+
+    // 3. Creeping jagged venom bite scars
+    for (let i = biteScars.length - 1; i >= 0; i--) {
+      const sc = biteScars[i];
+      sc.life -= dt;
+      sc.grow = Math.min(1.0, sc.grow + dt * 4.5);
+      if (sc.life <= 0) { biteScars.splice(i, 1); continue; }
+      const fade = Math.min(1, sc.life / sc.maxLife);
+      emit(sc.x - 6, sc.y, fade > 0.3 ? "@" : "·", fade > 0.4 ? 0 : 5);
+      emit(sc.x + 6, sc.y, fade > 0.3 ? "@" : "·", fade > 0.4 ? 0 : 5);
+      for (const v of sc.veins) {
+        const curLen = v.len * sc.grow;
+        const steps = Math.max(5, Math.floor(curLen / 4.5));
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps;
+          if (t > fade * 1.5) continue;
+          const a = v.a + v.bend * t + Math.sin(t * 14 + v.a * 5) * 0.14;
+          const px = sc.x + Math.cos(a) * (curLen * t);
+          const py = sc.y + Math.sin(a) * (curLen * t);
+          emit(px, py, t < 0.35 ? "+" : (t < 0.7 ? ":" : "."), t < 0.55 ? 5 : 4);
+          if (t > v.forkAt && s % 2 === 0) {
+            const ft = (t - v.forkAt) / (1 - v.forkAt + 0.01);
+            emit(px + Math.cos(a + v.forkDir) * (curLen * 0.34 * ft), py + Math.sin(a + v.forkDir) * (curLen * 0.34 * ft), ".", 4);
+          }
+        }
+      }
+    }
+
+    // 4. Venom burst droplets & shockwave ripples
+    for (let i = venomSparks.length - 1; i >= 0; i--) {
+      const vp = venomSparks[i];
+      vp.life -= dt;
+      if (vp.life <= 0) { venomSparks.splice(i, 1); continue; }
+      vp.x += vp.vx * dt; vp.y += vp.vy * dt;
+      vp.vx *= Math.pow(0.06, dt); vp.vy *= Math.pow(0.06, dt);
+      if (vp.drip) vp.vy += 95 * dt;
+      emit(vp.x, vp.y, vp.life > 0.35 ? vp.ch : ".", vp.life > 0.28 ? vp.style : 4);
+    }
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      if (rp.inward) {
+        rp.r -= dt * 110;
+        rp.a = Math.max(0, rp.r / 28);
+        if (rp.r <= 3) { ripples.splice(i, 1); continue; }
+      } else {
+        rp.r += dt * 390;
+        rp.a = Math.max(0, 1 - rp.r / rp.maxR);
+        if (rp.a <= 0.02) { ripples.splice(i, 1); continue; }
+      }
+      const pts = Math.max(20, Math.floor((2 * Math.PI * rp.r) / 8));
+      for (let k = 0; k < pts; k++) {
+        const a = (k / pts) * Math.PI * 2;
+        emit(rp.x + Math.cos(a) * rp.r, rp.y + Math.sin(a) * rp.r, rp.a > 0.55 ? "+" : "·", rp.a > 0.55 ? 5 : 4);
+      }
+    }
+
+    // 5. Airborne motion-blur ghosts during ballistic leap!
+    for (let i = ghosts.length - 1; i >= 0; i--) {
+      const gh = ghosts[i];
+      gh.life -= dt;
+      if (gh.life <= 0) { ghosts.splice(i, 1); continue; }
+      const gy = gh.y - gh.z * PROJ_Z;
+      for (let k = 0; k < 18; k++) {
+        const a = (k / 18) * Math.PI * 2;
+        emit(gh.x + Math.cos(a) * 26, gy + Math.sin(a) * 20, ".", 4);
+      }
+    }
+
+    // 6. Ground Shadow underneath airborne jumping spider (huge 3D altitude cue mid-leap!)
+    if (airborne) {
+      const sRad = Math.max(14, 38 - sp.altZ * 0.14);
+      for (let k = 0; k < 28; k++) {
+        const a = (k / 28) * Math.PI * 2;
+        emit(sp.x + Math.cos(a) * sRad, sp.y + Math.sin(a) * (sRad * 0.65), ".", 8);
+      }
+    }
+
+    // 7. THE JUMPING SPIDER (Stout Fuzzy Legs + Plump Patterned Abdomen + Boxy Head + Giant Eyes!)
+    const cB = Math.cos(sp.angle), sB = Math.sin(sp.angle);
+    const heartPulse = 0.5 + 0.5 * Math.sin(simTime * (sp.bpm / 60) * Math.PI);
+    const crouched = sp.phase === "CROUCH";
+
+    // 7a. All 8 Stout, Banded, Fuzzy Jumping Spider Legs
+    for (let li = 0; li < sp.legs.length; li++) {
+      const l = sp.legs[li];
+      const mx = sp.x + l.mx * cB - l.my * sB;
+      const my = sp.y + l.mx * sB + l.my * cB;
+      const footZ = sp.altZ + l.lift * 24;
+      const g = computeJumperLeg(mx, my, sp.bodyZ, l.fx, l.fy, footZ, l.L1, l.L2, l.side, l.pair, l.lift, crouched);
+
+      // Thick muscular banded fuzzy femur
+      stippleFuzzyLeg(g.coxa, g.femCtrl, g.knee, l.r0, l.r0 * 0.68, 1.25, true, 3000 + li * 773);
+      // Stout fuzzy tibia + tarsus claw
+      stippleFuzzyLeg(g.knee, g.tibCtrl, g.foot, l.r0 * 0.64, l.r1, 1.20, true, 5000 + li * 773);
+      // Claw tip glint
+      emit(g.foot.x, g.foot.y - g.foot.z * PROJ_Z, "·", 1);
+    }
+
+    // 7b. Plump Patterned Fuzzy Abdomen (sits tight behind the compact prosoma!)
+    const abdX = sp.x - Math.cos(sp.abdAngle) * 43;
+    const abdY = sp.y - Math.sin(sp.abdAngle) * 43;
+    drawJumperAbdomen(abdX, abdY, sp.bodyZ + 2, sp.abdAngle, heartPulse, 7777);
+
+    // 7c. Boxy Wide Prosoma + Huge Forward Eyes + Iridescent Chelicerae + Waving Fuzzy Pedipalps
+    drawJumperHead(sp.x + cB * 6, sp.y + sB * 6, sp.bodyZ + 4, sp.angle, sp.headTilt, attacking, biting, 8888);
+
+    // ======================== FLUSH + BALLISTIC CAMERA ZOOM + BLOOM + DREAD VIGNETTE ========================
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    if (sp.zoomScale > 1.005 || sp.shake > 0.2) {
+      const zx = sp.x;
+      const zy = sp.y - sp.bodyZ * PROJ_Z;
+      const jx = sp.shake > 0 ? (Math.random() - 0.5) * sp.shake : 0;
+      const jy = sp.shake > 0 ? (Math.random() - 0.5) * sp.shake : 0;
+      ctx.translate(zx + jx, zy + jy);
+      ctx.scale(sp.zoomScale, sp.zoomScale);
+      ctx.translate(-zx, -zy);
+    }
+
+    // Soft bioluminescent under-glow
+    ctx.globalCompositeOperation = "lighter";
+    const abdSy = abdY - (sp.bodyZ + 2) * PROJ_Z;
+    const headSy = sp.y + sB * 6 - (sp.bodyZ + 4) * PROJ_Z;
+
+    const gAbd = ctx.createRadialGradient(abdX, abdSy, 4, abdX, abdSy, attacking ? 95 : 68);
+    gAbd.addColorStop(0,   `rgba(235, 36, 98, ${((attacking ? 0.38 : 0.20) + heartPulse * 0.06).toFixed(2)})`);
+    gAbd.addColorStop(0.5, "rgba(205, 58, 22, 0.10)");
+    gAbd.addColorStop(1,   "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = gAbd;
+    ctx.beginPath(); ctx.arc(abdX, abdSy, attacking ? 95 : 68, 0, Math.PI * 2); ctx.fill();
+
+    // Subtle iridescent glint around head/chelicerae
+    const gHead = ctx.createRadialGradient(sp.x + cB * 18, headSy, 2, sp.x + cB * 18, headSy, 48);
+    gHead.addColorStop(0, attacking ? "rgba(255, 38, 42, 0.34)" : "rgba(64, 240, 180, 0.13)");
+    gHead.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = gHead;
+    ctx.beginPath(); ctx.arc(sp.x + cB * 18, headSy, 48, 0, Math.PI * 2); ctx.fill();
+
+    ctx.font = `700 6.8px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    for (let s = 0; s < STYLES.length; s++) {
+      const arr = buckets[s];
+      if (arr.length === 0) continue;
+      ctx.fillStyle = STYLES[s];
+      for (let i = 0; i < arr.length; i += 3) {
+        ctx.fillText(arr[i + 2], arr[i], arr[i + 1]);
+      }
+    }
+    ctx.restore();
+
+    // Velvet bloom pass
+    const bw = bloomCanvas.width, bh = bloomCanvas.height;
+    bloomCtx.clearRect(0, 0, bw, bh);
+    bloomCtx.filter = "blur(4px)";
+    bloomCtx.drawImage(canvas, 0, 0, bw, bh);
+    bloomCtx.filter = "none";
+
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = attacking ? 0.78 : 0.58;
+    ctx.drawImage(bloomCanvas, 0, 0, W, H);
+    ctx.globalAlpha = 1.0;
+
+    if (sp.vignette > 0.02) {
+      ctx.globalCompositeOperation = "source-over";
+      const vg = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.22, W * 0.5, H * 0.5, Math.max(W, H) * 0.68);
+      vg.addColorStop(0, "rgba(0, 0, 0, 0)");
+      vg.addColorStop(1, `rgba(185, 8, 22, ${(sp.vignette * 0.58).toFixed(2)})`);
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    if (sp.flashAlpha > 0.01) {
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = `rgba(255, 22, 28, ${(sp.flashAlpha * 0.34).toFixed(2)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  // ======================== LIVE TELEMETRY ========================
+  let lastHud = 0;
+  function updateHud(now) {
+    if (now - lastHud < 80) return;
+    lastHud = now;
+
+    const attacking = sp.phase !== "IDLE";
+    const stateStr = sp.phase === "CROUCH" ? "CROUCHING"
+                   : sp.phase === "LEAP"   ? "AIRBORNE!"
+                   : sp.phase === "BITE"   ? "VENOM BITE!"
+                   : sp.phase === "RECOIL" ? "HOP BACK"
+                   : (sp.pauseTimer > 0 ? "WATCHING" : "SKITTERING");
+
+    elFps.textContent    = String(Math.round(fpsSmooth));
+    elGlyphs.textContent = glyphCount.toLocaleString();
+    elAlt.textContent    = `${Math.round(sp.altZ)}px`;
+    elBpm.textContent    = String(sp.bpm);
+    elState.textContent  = stateStr;
+
+    const hl = sp.phase === "LEAP" ? 6 : (attacking ? 7 : 4);
+    const lines = [
+      `<span class="c-cm">// halehound_jumper.js — Bioluminescent Micro-ASCII Phidippus Jumping Spider</span>`,
+      `<span class="c-kw">function</span> <span class="c-fn">ballisticJump</span>(<span class="c-var">origin, target, tether, arcZ</span>) {`,
+      `  <span class="c-kw">const</span> <span class="c-var">MODE</span> = <span class="c-str">"${mode}"</span>, <span class="c-var">STATE</span> = <span class="c-str">"${stateStr}"</span>, <span class="c-var">ALT_Z</span> = <span class="c-num">${Math.round(sp.altZ)}</span>;`,
+      `  <span class="c-kw">const</span> <span class="c-var">PHIDIPPUS</span> = { x: <span class="c-num">${Math.round(sp.x)}</span>, y: <span class="c-num">${Math.round(sp.y)}</span>, tilt: <span class="c-num">${(sp.headTilt*57.3).toFixed(1)}</span>, bpm: <span class="c-num">${sp.bpm}</span> };`,
+      `  <span class="c-cm">// boxy squircle prosoma · 2 giant AME eyes · iridescent chelicerae · fuzzy legs</span>`,
+      `  <span class="c-fn">parabolicLeap</span>(tether=<span class="c-num">${sp.tetherFade > 0.05 ? "true" : "false"}</span>, zoom=<span class="c-num">${sp.zoomScale.toFixed(2)}</span>x, phase=<span class="c-str">"${sp.phase}"</span>);`,
+      `  <span class="c-fn">venomStrike</span>(bites=<span class="c-num">${sp.biteCount}</span>, scars=<span class="c-num">${biteScars.length}</span>, glyphs=<span class="c-num">${glyphCount}</span>);`,
+      `}`
+    ];
+
+    codeBody.innerHTML = lines.map((h, i) =>
+      `<div class="code-row${i + 1 === hl ? " hl" : ""}"><span class="ln">${i + 1}</span><span>${h}</span></div>`
+    ).join("");
+  }
+
+  // ======================== BOOT & 60 FPS LOOP ========================
+  initEmbers();
+  initSpider();
+
+  let prev = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
+    prev = now;
+    simTime += dt;
+    fpsSmooth += ((1 / dt) - fpsSmooth) * 0.08;
+
+    updateJumper(dt, now);
+    drawFrame(dt);
+    updateHud(now);
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
