@@ -10,6 +10,7 @@ Controls:
   [Q] / Ctrl+C   Quit cleanly
 """
 
+import argparse
 import math
 import os
 import random
@@ -529,9 +530,16 @@ class JumpingSpiderTerminal:
 
 
 def main():
+    parser = argparse.ArgumentParser(description="HaleHound(TM) ASCII Jumping Spider")
+    parser.add_argument("--fps", type=int, default=30, help="Target frame rate (default: 30)")
+    parser.add_argument("--mode", choices=["hunt", "stalk"], default="hunt", help="Starting mode (default: hunt)")
+    args = parser.parse_args()
+    target_fps = max(5, min(60, args.fps))
+
     old_settings = enable_terminal_mode()
     size = shutil.get_terminal_size((100, 34))
     sim = JumpingSpiderTerminal(size.columns, size.lines)
+    sim.auto_hunt = (args.mode == "hunt")
     sys.stdout.write("\x1b[?25l\x1b[2J\x1b[H")
     sys.stdout.flush()
 
@@ -560,7 +568,7 @@ def main():
             sys.stdout.flush()
 
             elapsed = time.perf_counter() - now
-            sleep_for = (1.0 / 30.0) - elapsed
+            sleep_for = (1.0 / float(target_fps)) - elapsed
             if sleep_for > 0:
                 time.sleep(sleep_for)
     except KeyboardInterrupt:

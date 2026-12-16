@@ -1,57 +1,79 @@
-# HaleHound™ ASCII Jumping Spider
+```text
+ ██░ ██  ▄▄▄       ██▓    ▓█████  ██░ ██  ▒█████   █    ██  ███▄    █ ▓█████▄
+▓██░ ██▒▒████▄    ▓██▒    ▓█   ▀ ▓██░ ██▒▒██▒  ██▒ ██  ▓██▒ ██ ▀█   █ ▒██▀ ██▌
+▒██▀▀██░▒██  ▀█▄  ▒██░    ▒███   ▒██▀▀██░▒██░  ██▒▓██  ▒██░▓██  ▀█ ██▒░██   █▌
+░▓█ ░██ ░██▄▄▄▄██ ▒██░    ▒▓█  ▄ ░▓█ ░██ ▒██   ██░▓▓█  ░██░▓██▒  ▐▌██▒░▓█▄   ▌
+░▓█▒░██▓ ▓█   ▓██▒░██████▒░▒████▒░▓█▒░██▓░ ████▓▒░▒▒█████▓ ▒██░   ▓██░░▒████▓
+ ▒ ░░▒░▒ ▒▒   ▓▒█░░ ▒░▓  ░░░ ▒░ ░ ▒ ░░▒░▒░ ▒░▒░▒░ ░▒▓▒ ▒ ▒ ░ ▒░   ▒ ▒  ▒▒▓  ▒
+ ▒ ░▒░ ░  ▒   ▒▒ ░░ ░ ▒  ░ ░ ░  ░ ▒ ░▒░ ░  ░ ▒ ▒░ ░░▒░ ░ ░ ░ ░░   ░ ▒░ ░ ▒  ▒
+ ░  ░░ ░  ░   ▒     ░ ░      ░    ░  ░░ ░░ ░ ░ ▒   ░░░ ░ ░    ░   ░ ░  ░ ░  ░
+ ░  ░  ░      ░  ░    ░  ░   ░  ░ ░  ░  ░    ░ ░     ░              ░    ░
+```
 
-Real-time bioluminescent micro-ASCII **Bold Jumping Spider (*Phidippus*)** with 3D arched inverse-kinematics legs, iridescent emerald chelicerae, expressive head-tilt tracking, silk-tethered parabolic ballistic leaps, and triple-fang venom strikes.
+# HaleHound™ — Bioluminescent ASCII Jumping Spider
 
-Runs at 60 FPS in any browser (zero dependencies) and natively in **macOS, Windows, and Linux** terminals via Python 3.
+**By [JesseCHale](https://github.com/JesseCHale) | [HaleHound.com](https://halehound.com)**
 
-### Live Browser Demo
-**[Launch HaleHound™ ASCII Jumping Spider](https://jessechale.github.io/HaleHound-ASCII-Jumping-Spider/)**
+Interactive 60 FPS bioluminescent micro-ASCII **Bold Jumping Spider (*Phidippus*)** with 3D arched fuzzy legs, iridescent emerald chelicerae, curious head-tilt cursor tracking, silk-tethered parabolic ballistic leaps, and triple-fang venom strikes — runs either as a **standalone 60 FPS full-screen browser screensaver** (`index.html`) or as a **zero-dependency Python 3 terminal screensaver** (`spider.py`).
+
+![HaleHound™ ASCII Jumping Spider Preview](preview.gif)
+
+Live demo: **https://jessechale.github.io/HaleHound-ASCII-Jumping-Spider/**
 
 ---
 
-## Features
-- **Anatomical *Phidippus* Build:** Boxy fuzzy cephalothorax, huge forward-facing principal eyes with specular catchlights, iridescent metallic emerald-teal chelicerae, waving fuzzy pedipalps, thick muscular banded legs, and bold dorsal diamond markings.
-- **Silk-Tethered Ballistic Leap:** Plants a safety-silk anchor before crouching, launching into a 3D parabolic jump arc toward the target, and slamming down into a triple-fang venom strike with crimson shockwave and creeping venom veins.
-- **Zero Dependencies:** Single-file HTML5/Canvas web build (`index.html`) + pure Python 3 standard-library terminal version (`spider.py`).
+## Modes & Controls
+
+- **Stalker** — *Phidippus* jumping spider snap-turns toward your cursor, skitters in crisp bursts, freezes with a curious head-tilt, waves its fuzzy pedipalps, and watches you with huge specular eyes and metallic emerald chelicerae.
+- **Auto Hunt** — Autonomous prowling, skittering, and unprovoked silk-tethered ballistic leaps across the dark void.
+- **Jump Strike** — Click anywhere (or press `Space` / `J`) to make her anchor a glowing safety-silk tether, crouch low, launch into a 3D parabolic ballistic jump (`1.56×` toward the camera mid-air), and slam into a triple-fang venom bite with crimson shockwave, screen-shake, and creeping venom veins.
 
 ---
 
-## Quick Start
+## Option 1: Standalone Browser / Desktop Screensaver
 
-### Browser (macOS / Windows / Linux / Mobile)
-Open the **[Live Demo](https://jessechale.github.io/HaleHound-ASCII-Jumping-Spider/)** or download this repo and double-click `index.html`.
+1. Clone or download this repo and open `index.html` locally (single self-contained file, works offline), or open the live GitHub Pages URL above.
+2. Move your cursor anywhere on screen to be tracked. Click anywhere (or press `Space`) to trigger a ballistic Jump Strike.
+3. Press `F` (or click **FULLSCREEN**) for fullscreen mode.
 
-| Input | Action |
-|---|---|
-| Move Cursor | Spider snap-turns, tracks, skitters & tilts head |
-| Click / `Space` / `J` | Launch silk-tethered ballistic **Jump Strike** |
-| `1` / `2` | Switch between **Stalker** and **Auto Hunt** |
-| `F` | Toggle fullscreen |
+### Use as a Lock-Screen Screensaver
+- **macOS:** Install [WebViewScreenSaver](https://github.com/liquidx/webviewscreensaver), open **System Settings -> Screen Saver -> WebViewScreenSaver -> Options**, and point it to `https://jessechale.github.io/HaleHound-ASCII-Jumping-Spider/` or your local `file:///path/to/index.html`.
+- **Windows:** Install [Lively Wallpaper](https://www.rocksdanister.com/lively/) or [WebPageScreensaver](https://github.com/cwc/web-page-screensaver) and add `index.html` or the GitHub Pages URL.
 
-### Terminal (`spider.py` — Zero `pip install`)
+---
 
-**macOS / Linux:**
+## Option 2: Terminal Screensaver (macOS / Linux / Windows)
+
+Pure Python 3 with 24-bit ANSI truecolor. No `pip install` needed.
+
 ```bash
 git clone https://github.com/JesseCHale/HaleHound-ASCII-Jumping-Spider.git
 cd HaleHound-ASCII-Jumping-Spider
 python3 spider.py
 ```
 
-**Windows (PowerShell / Windows Terminal):**
-```powershell
-git clone https://github.com/JesseCHale/HaleHound-ASCII-Jumping-Spider.git
-cd HaleHound-ASCII-Jumping-Spider
-python spider.py
+Or run directly without cloning:
+
+```bash
+# macOS / Linux
+curl -sL https://raw.githubusercontent.com/JesseCHale/HaleHound-ASCII-Jumping-Spider/main/spider.py | python3
 ```
 
-| Key | Action |
-|---|---|
-| `Space` / `J` | Trigger ballistic **Jump Strike** |
-| `A` | Toggle Auto-Hunt jumps |
-| `Q` / `Ctrl+C` | Quit cleanly |
+```powershell
+# Windows (PowerShell / Windows Terminal)
+irm https://raw.githubusercontent.com/JesseCHale/HaleHound-ASCII-Jumping-Spider/main/spider.py | python
+```
+
+### Terminal Keys & Flags
+- `--fps 30` — target frame rate
+- `--mode hunt|stalk` — starting mode (`hunt` enables autonomous jumps, `stalk` prowls until triggered)
+- `Space` / `j` — launch silk-tethered ballistic Jump Strike
+- `a` — toggle Auto-Hunt jumps
+- `q` or `Ctrl+C` — exit cleanly
 
 ---
 
 ## License & Trademark
-- Source code is licensed under the [MIT License](LICENSE).
-- **HaleHound™** name, wordmark, and branding are trademarks of Jesse C. Hale — see [TRADEMARK.md](TRADEMARK.md).
+
+- **Source Code:** Released under the **[MIT License](LICENSE)** — Copyright (c) 2026 Jesse C. Hale.
+- **Trademark Notice:** See **[TRADEMARK.md](TRADEMARK.md)** — **HaleHound™** and the HaleHound name, wordmark, ASCII branding, and [HaleHound.com](https://halehound.com) are trademarks of Jesse C. Hale. The MIT License applies to the source code only and does **not** grant permission to use the **HaleHound™** trademark, logo, or branding to market, endorse, or sell derivative or competing products without prior written permission.
